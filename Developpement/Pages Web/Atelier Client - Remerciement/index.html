@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inscription confirmée — L'Équation de la Richesse · Leverage</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --teal:       #1b626f;
+    --teal-deep:  #083138;
+    --teal-light: #2a7a8a;
+    --teal-pale:  rgba(27,98,111,0.12);
+    --gold:       #e4be74;
+    --gold-light: #f0d090;
+    --gold-dark:  #c9a050;
+    --white:      #fbfbfb;
+    --text-muted: #3d6b72;
+    --text-soft:  #6b9298;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Inter", sans-serif;
+    background: var(--teal-deep);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  body::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 65% 55% at 10% 0%,   rgba(228,190,116,0.07) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 60% at 90% 100%,  rgba(27,98,111,0.45)  0%, transparent 55%);
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    height: 62px; padding: 0 clamp(20px, 6vw, 80px);
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(8,49,56,0.97);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(228,190,116,0.18);
+  }
+  .nav-logo {
+    display: flex; flex-direction: column;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 17px; font-weight: 500; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--white); text-decoration: none;
+  }
+  .nav-logo span {
+    font-family: "Inter", sans-serif;
+    font-size: 8px; font-weight: 300; color: var(--gold);
+    letter-spacing: .30em; margin-top: 2px; text-transform: uppercase;
+  }
+  .nav-badge {
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(228,190,116,0.4);
+    padding: 6px 14px;
+    font-size: 10px; font-weight: 400; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .pulse-dot {
+    width: 6px; height: 6px;
+    background: var(--gold); border-radius: 50%; flex-shrink: 0;
+    position: relative;
+  }
+  .pulse-dot::after {
+    content: ""; position: absolute; inset: -3px; border-radius: 50%;
+    border: 1px solid var(--gold); opacity: .5;
+    animation: ring 2s ease-in-out infinite;
+  }
+  @keyframes ring { 0%,100%{transform:scale(1);opacity:.5} 50%{transform:scale(1.8);opacity:0} }
+
+  /* ── PAGE WRAPPER ── */
+  .page {
+    position: relative; z-index: 1;
+    max-width: 680px; margin: 0 auto;
+    padding: 102px 24px 80px;
+  }
+
+  /* ── CONFIRMATION BADGE ── */
+  .confirm-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(228,190,116,0.45);
+    padding: 7px 16px; margin-bottom: 28px;
+    font-size: 11px; font-weight: 400; letter-spacing: .20em;
+    text-transform: uppercase; color: var(--gold);
+  }
+
+  /* ── HEADING ── */
+  h1 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(36px, 5.5vw, 58px);
+    font-weight: 300; line-height: 1.1;
+    color: var(--white); margin-bottom: 8px;
+  }
+  h1 em { font-style: italic; color: var(--gold); font-weight: 300; }
+
+  .subtitle {
+    font-size: 15px; font-weight: 300;
+    color: rgba(251,251,251,0.58); line-height: 1.7;
+    margin-bottom: 44px; max-width: 520px;
+  }
+  .subtitle strong { color: var(--white); font-weight: 400; }
+
+  /* ── INFO CARD ── */
+  .info-card {
+    background: rgba(27,98,111,0.20);
+    border: 1px solid rgba(228,190,116,0.14);
+    border-top: 3px solid var(--gold);
+    padding: 28px 32px;
+    margin-bottom: 44px;
+    display: flex; gap: 0;
+  }
+  .info-block { flex: 1; }
+  .info-block + .info-block {
+    border-left: 1px solid rgba(228,190,116,0.12);
+    padding-left: 28px; margin-left: 28px;
+  }
+  .info-label {
+    font-size: 10px; font-weight: 400; letter-spacing: .22em;
+    text-transform: uppercase; color: rgba(251,251,251,0.35);
+    margin-bottom: 8px;
+  }
+  .info-value {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 22px; font-weight: 400;
+    color: var(--white); margin-bottom: 4px; line-height: 1.2;
+  }
+  .info-sub { font-size: 12px; color: rgba(228,190,116,0.65); font-weight: 300; }
+
+  /* ── STEPS SECTION ── */
+  .steps-overline {
+    font-size: 10px; font-weight: 400; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 24px; display: block;
+  }
+
+  .step {
+    display: flex; gap: 22px; align-items: flex-start;
+    padding: 24px 0;
+    border-bottom: 1px solid rgba(228,190,116,0.08);
+  }
+  .step:first-of-type { padding-top: 0; }
+  .step:last-of-type  { border-bottom: none; padding-bottom: 0; }
+
+  .step-num {
+    flex-shrink: 0;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(228,190,116,0.35);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 18px; font-weight: 400;
+    color: var(--gold);
+    margin-top: 1px;
+  }
+
+  .step-content h3 {
+    font-size: 15px; font-weight: 500;
+    color: var(--white); margin-bottom: 8px; line-height: 1.4;
+  }
+  .step-content p {
+    font-size: 13px; font-weight: 300;
+    color: rgba(251,251,251,0.55); line-height: 1.7;
+  }
+  .step-content p strong { color: var(--white); font-weight: 400; }
+
+  /* ── ALERT BOX (pas de replay) ── */
+  .alert-box {
+    background: rgba(228,190,116,0.08);
+    border: 1px solid rgba(228,190,116,0.25);
+    border-left: 3px solid var(--gold);
+    padding: 14px 18px;
+    margin-top: 14px;
+    font-size: 13px; font-weight: 300;
+    color: rgba(228,190,116,0.85); line-height: 1.6;
+  }
+
+  /* ── CALENDAR BUTTONS ── */
+  .cal-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .cal-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(27,98,111,0.25);
+    border: 1px solid rgba(228,190,116,0.22);
+    color: var(--white);
+    font-size: 12px; font-family: "Inter", sans-serif;
+    font-weight: 400; padding: 8px 16px;
+    text-decoration: none;
+    transition: background .18s, border-color .2s;
+    cursor: pointer;
+    letter-spacing: .04em;
+  }
+  .cal-btn:hover {
+    background: rgba(27,98,111,0.45);
+    border-color: rgba(228,190,116,0.45);
+  }
+  .cal-btn svg { width: 13px; height: 13px; flex-shrink: 0; opacity: .7; }
+
+  #cal-date-display {
+    font-size: 11px; font-weight: 300; letter-spacing: .06em;
+    color: rgba(228,190,116,0.55); margin-top: 10px;
+  }
+
+  /* ── PROGRAMME LINK ── */
+  .programme-link {
+    margin-top: 44px;
+    padding: 24px 28px;
+    background: rgba(27,98,111,0.22);
+    border: 1px solid rgba(228,190,116,0.14);
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 16px;
+    text-decoration: none;
+    transition: background .2s, border-color .2s;
+  }
+  .programme-link:hover {
+    background: rgba(27,98,111,0.38);
+    border-color: rgba(228,190,116,0.28);
+  }
+  .programme-link::before {
+    content: ""; display: block;
+    position: absolute; top: 0; left: 0; width: 40px; height: 2px;
+    background: var(--gold);
+  }
+  .programme-link { position: relative; }
+
+  .pl-label {
+    font-size: 10px; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--gold); font-weight: 400;
+    margin-bottom: 6px;
+  }
+  .pl-title {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 20px; font-weight: 400; color: var(--white);
+    line-height: 1.25;
+  }
+  .pl-arrow {
+    flex-shrink: 0; width: 36px; height: 36px;
+    border: 1px solid rgba(228,190,116,0.3);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gold);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 72px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(228,190,116,0.10);
+  }
+  .footer-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px; flex-wrap: wrap; gap: 8px;
+  }
+  .footer-brand {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 14px; font-weight: 400; letter-spacing: .10em;
+    text-transform: uppercase; color: rgba(251,251,251,0.35);
+    text-decoration: none;
+  }
+  .footer-orias {
+    font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+    color: rgba(228,190,116,0.35);
+  }
+  .footer-legal {
+    font-size: 11px; font-weight: 300;
+    color: rgba(251,251,251,0.20); line-height: 1.85;
+  }
+  .footer-copy {
+    font-size: 11px; color: rgba(251,251,251,0.14);
+    margin-top: 18px;
+  }
+
+  @media (max-width: 500px) {
+    .info-card { flex-direction: column; gap: 18px; }
+    .info-block + .info-block {
+      border-left: none; padding-left: 0; margin-left: 0;
+      border-top: 1px solid rgba(228,190,116,0.10); padding-top: 18px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    Leverage
+    <span>Gestion Privée</span>
+  </a>
+  <div class="nav-badge">
+    <span class="pulse-dot"></span>
+    Inscription confirmée
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- Badge -->
+  <div class="confirm-badge">
+    <span class="pulse-dot"></span>
+    Votre place est réservée
+  </div>
+
+  <!-- Heading -->
+  <h1><em>L'Équation<br>de la Richesse</em></h1>
+  <p class="subtitle">
+    Voici les <strong>3 étapes importantes</strong> à suivre avant l'atelier pour être sûr de ne rien manquer.
+  </p>
+
+  <!-- Info card -->
+  <div class="info-card">
+    <div class="info-block">
+      <div class="info-label">Votre atelier</div>
+      <div class="info-value" id="next-date-display">…</div>
+      <div class="info-sub" id="next-time-display">à … · heure de Paris</div>
+    </div>
+    <div class="info-block">
+      <div class="info-label">Durée</div>
+      <div class="info-value">60 minutes</div>
+      <div class="info-sub">Atelier offert · 100% gratuit</div>
+    </div>
+  </div>
+
+  <!-- Steps -->
+  <span class="steps-overline">3 étapes avant l'atelier</span>
+
+  <!-- Step 1 -->
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+      <h3>Ajoutez l'atelier à votre agenda maintenant</h3>
+      <p>Bloquez le <strong id="step-date">…</strong> à <strong id="step-time">…</strong>. Soyez à l'heure : <strong>il n'y aura pas de rediffusion.</strong></p>
+      <div class="alert-box">
+        ⚠ Cet atelier n'est pas rediffusé. Pensez à bloquer ce créneau dès maintenant pour ne rien manquer.
+      </div>
+      <div class="cal-buttons">
+        <a class="cal-btn" id="cal-google" href="#" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Google Calendar
+        </a>
+        <a class="cal-btn" id="cal-apple" href="#" download="atelier-equation-richesse.ics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Apple / iCal
+        </a>
+        <a class="cal-btn" id="cal-outlook" href="#" download="atelier-equation-richesse.ics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Outlook
+        </a>
+      </div>
+      <div id="cal-date-display"></div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+      <h3>Vérifiez votre boîte mail</h3>
+      <p>Un e-mail de confirmation vient de vous être envoyé avec votre lien d'accès personnel. Vérifiez vos spams et ajoutez <strong>contact@leverage-gp.com</strong> à vos contacts pour être sûr de le recevoir.</p>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content">
+      <h3>Découvrez le programme de l'atelier</h3>
+      <p>Retrouvez le détail de ce que vous allez apprendre lors de l'atelier « L'Équation de la Richesse ».</p>
+    </div>
+  </div>
+
+  <!-- Programme CTA -->
+  <a class="programme-link" href="https://leverage-gp.com/atelier" target="_blank">
+    <div>
+      <div class="pl-label">Programme complet</div>
+      <div class="pl-title">Voir ce que vous allez apprendre</div>
+    </div>
+    <div class="pl-arrow">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </a>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-top">
+      <a href="https://leverage-gp.com" class="footer-brand">Leverage Gestion Privée</a>
+      <span class="footer-orias">ORIAS n° 23001671 · Membre VOTRASSO</span>
+    </div>
+    <p class="footer-legal">
+      Leverage Gestion Privée est une marque de OX Capital Partners, Courtier d'Assurance ou de réassurance (COA) immatriculée auprès de l'ORIAS sous le numéro 23001671. OX Capital Partners — 229 rue Saint-Honoré, 75001 Paris — RCS Paris n°900658741. Membre de VOTRASSO n°9102, agréé par l'ACPR. RC Professionnelle LMIE Police n°052433A00.
+    </p>
+    <p class="footer-copy">© 2026 Leverage Gestion Privée · Tous droits réservés</p>
+  </footer>
+
+</div>
+
+<script>
+// ── Lecture des paramètres WebinarJam ──────────────────────────────────────
+(function init() {
+  var params = new URLSearchParams(window.location.search);
+
+  // Paramètres WebinarJam
+  var firstName   = params.get('wj_lead_first_name') || '';
+  var eventTs     = params.get('wj_event_ts');          // Unix timestamp (secondes)
+  var eventTz     = params.get('wj_event_tz') || 'Europe/Paris';
+  var nextDate    = params.get('wj_next_event_date');    // ex: "mardi, 31 mars 2026"
+  var nextTime    = params.get('wj_next_event_time');    // ex: "11:30"
+  var liveRoomUrl = params.get('wj_lead_unique_link_live_room') || '';
+
+  // Date de l'événement depuis le timestamp
+  var eventDate = eventTs ? new Date(parseInt(eventTs, 10) * 1000) : new Date();
+  var durationMs = 60 * 60 * 1000; // 1 heure
+  var endDate = new Date(eventDate.getTime() + durationMs);
+
+  // Label de date lisible (depuis wj_next_event_date ou calculé depuis le timestamp)
+  var dateLabel;
+  if (nextDate) {
+    dateLabel = nextDate;
+  } else {
+    dateLabel = eventDate.toLocaleDateString('fr-FR', {
+      timeZone: eventTz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+  }
+
+  // Heure lisible (depuis wj_next_event_time ou calculée depuis le timestamp)
+  var timeLabel;
+  if (nextTime) {
+    timeLabel = nextTime.replace(':', 'h');
+  } else {
+    timeLabel = eventDate.toLocaleTimeString('fr-FR', {
+      timeZone: eventTz, hour: '2-digit', minute: '2-digit'
+    }).replace(':', 'h');
+  }
+
+  // Extraction de y, mo, d depuis le timestamp pour les fichiers ICS
+  var y  = eventDate.toLocaleString('en-US', { timeZone: eventTz, year: 'numeric' });
+  var mo = eventDate.toLocaleString('en-US', { timeZone: eventTz, month: '2-digit' });
+  var d  = eventDate.toLocaleString('en-US', { timeZone: eventTz, day: '2-digit' });
+  var hh = eventDate.toLocaleString('en-US', { timeZone: eventTz, hour: '2-digit', hour12: false }).padStart(2, '0');
+  var mm = eventDate.toLocaleString('en-US', { timeZone: eventTz, minute: '2-digit' }).padStart(2, '0');
+
+  // ── Personnalisation du prénom ──
+  var heroNameEl = document.getElementById('hero-name');
+  if (heroNameEl && firstName) {
+    heroNameEl.textContent = firstName + ', vous êtes inscrit(e)';
+  }
+
+  // ── Mise à jour des dates affichées ──
+  var heroDateEl = document.getElementById('hero-date');
+  if (heroDateEl) heroDateEl.textContent = dateLabel;
+
+  var heroTimeEl = document.getElementById('hero-time');
+  if (heroTimeEl) heroTimeEl.textContent = timeLabel;
+
+  document.getElementById('next-date-display').textContent = dateLabel;
+
+  var nextTimeDisplay = document.getElementById('next-time-display');
+  if (nextTimeDisplay) nextTimeDisplay.textContent = 'à ' + timeLabel + ' · heure de Paris';
+
+  var stepEl = document.getElementById('step-date');
+  if (stepEl) stepEl.textContent = dateLabel;
+
+  var stepTimeEl = document.getElementById('step-time');
+  if (stepTimeEl) stepTimeEl.textContent = timeLabel;
+
+  document.getElementById('cal-date-display').textContent =
+    "L\u2019\u00e9v\u00e9nement sera ajout\u00e9 pour le " + dateLabel + " \u00e0 " + timeLabel + " (heure de Paris).";
+
+  // ── Boutons Calendrier ──
+  document.getElementById('cal-google').href = googleCalURL(eventDate, endDate, eventTz);
+  var icsURL = makeICS(y, mo, d, hh, mm, eventTz);
+  document.getElementById('cal-apple').href   = icsURL;
+  document.getElementById('cal-outlook').href = icsURL;
+})();
+
+// ── Helpers calendrier ──
+
+function fmtUTC(dt) {
+  var p = function(n) { return String(n).padStart(2,'0'); };
+  return dt.getUTCFullYear() + p(dt.getUTCMonth()+1) + p(dt.getUTCDate()) +
+         'T' + p(dt.getUTCHours()) + p(dt.getUTCMinutes()) + '00Z';
+}
+
+function googleCalURL(startUTC, endUTC, tz) {
+  var params = new URLSearchParams({
+    action:   'TEMPLATE',
+    text:     "Atelier \u2014 L'\u00c9quation de la Richesse \u00b7 Leverage",
+    dates:    fmtUTC(startUTC) + '/' + fmtUTC(endUTC),
+    details:  "Votre lien d\u2019acc\u00e8s vous sera envoy\u00e9 par e-mail.\n\n\u26a0 Il n\u2019y aura pas de rediffusion : soyez bien \u00e0 l\u2019heure.\n\nAtelier anim\u00e9 par Bastien Puccini \u2014 Leverage Gestion Priv\u00e9e.",
+    location: 'En ligne (lien envoy\u00e9 par e-mail)',
+    ctz:      tz
+  });
+  return 'https://calendar.google.com/calendar/render?' + params.toString();
+}
+
+function makeICS(y, mo, d, hh, mm, tz) {
+  var pDate = y + mo + d + 'T' + hh + mm + '00';
+  // Fin = +1h
+  var endH  = String(parseInt(hh, 10) + 1).padStart(2, '0');
+  var pEnd  = y + mo + d + 'T' + endH + mm + '00';
+  var lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Leverage Gestion Privee//Atelier//FR',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VTIMEZONE',
+    'TZID:' + tz,
+    'BEGIN:STANDARD',
+    'DTSTART:19701025T030000',
+    'RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10',
+    'TZOFFSETFROM:+0200',
+    'TZOFFSETTO:+0100',
+    'TZNAME:CET',
+    'END:STANDARD',
+    'BEGIN:DAYLIGHT',
+    'DTSTART:19700329T020000',
+    'RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3',
+    'TZOFFSETFROM:+0100',
+    'TZOFFSETTO:+0200',
+    'TZNAME:CEST',
+    'END:DAYLIGHT',
+    'END:VTIMEZONE',
+    'BEGIN:VEVENT',
+    'DTSTART;TZID=' + tz + ':' + pDate,
+    'DTEND;TZID=' + tz + ':' + pEnd,
+    'DTSTAMP:' + fmtUTC(new Date()),
+    "SUMMARY:Atelier \u2014 L'\u00c9quation de la Richesse \u00b7 Leverage",
+    "DESCRIPTION:Votre lien d'acces vous sera envoye par e-mail.\\nIl n'y aura pas de rediffusion : soyez bien a l'heure.\\nAtelier anime par Bastien Puccini - Leverage Gestion Privee.",
+    'LOCATION:En ligne (lien envoye par e-mail)',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ];
+  var ics = lines.join('\r\n');
+  var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  return URL.createObjectURL(blob);
+}
+</script>
+</body>
+</html>

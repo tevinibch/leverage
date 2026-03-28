@@ -1,0 +1,318 @@
+{
+  "name": "WebinarJam + EverWebinar → HubSpot (via Gmail Group)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "includeSpamTrash": true,
+          "readStatus": "both",
+          "sender": "webinarinfo@webinarjam.net"
+        },
+        "options": {}
+      },
+      "id": "dc80c1fc-0dfb-4761-8d46-b89722557d65",
+      "name": "Gmail Trigger - Groupe Inscriptions",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [-2624, 496],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mc7Co0snWxVNp5Dw",
+          "name": "Tevini Boucher OXCPS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse le corps de l'email WebinarJam/EverWebinar\nconst item = $input.first().json;\n\nlet messageText = item.textPlain || item.text || '';\n\nif (!messageText && item.textHtml) {\n  messageText = item.textHtml\n    .replace(/<br\\s*\\/?>/gi, '\\n')\n    .replace(/<\\/p>/gi, '\\n')\n    .replace(/<\\/div>/gi, '\\n')\n    .replace(/<[^>]+>/g, '')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&')\n    .replace(/&#39;/g, \"'\")\n    .replace(/&quot;/g, '\"');\n}\n\nif (!messageText) {\n  messageText = item.snippet || item.subject || '';\n}\n\nconst webinarMatch = messageText.match(/Webinar:\\s*(.+?)(?:\\n|\\r|$)/i);\nconst emailMatch = messageText.match(/Attendee email:\\s*(.+?)(?:\\n|\\r|$)/i);\nconst nameMatch = messageText.match(/Attendee name:\\s*(.+?)(?:\\n|\\r|$)/i);\nconst phoneMatch = messageText.match(/Attendee phone:\\s*(.+?)(?:\\n|\\r|$)/i);\n\nif (!emailMatch) {\n  throw new Error('Email inscrit non trouve. Contenu : ' + messageText.substring(0, 300));\n}\n\nconst fullName = nameMatch ? nameMatch[1].trim() : '';\nconst nameParts = fullName.split(/\\s+/);\n\nreturn [{\n  json: {\n    webinar_name: webinarMatch ? webinarMatch[1].trim() : '',\n    attendee_email: emailMatch[1].trim().toLowerCase(),\n    firstname: nameParts[0] || '',\n    lastname: nameParts.slice(1).join(' ') || '',\n    attendee_phone: phoneMatch ? phoneMatch[1].trim() : '',\n    email_subject: item.subject || '',\n    raw_message: messageText\n  }\n}];"
+      },
+      "id": "6a68e0a8-63df-4bf5-8a9a-fc0a219e4fdc",
+      "name": "Parse Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-2400, 496]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.webinarjam.com/webinarjam/webinars",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "9eeaea31-ca55-487b-84ac-99ccbcaea2ae"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f812f471-abb8-4c00-beff-e9cdf571db80",
+      "name": "API WebinarJam - Webinaires",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-2176, 496]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.webinarjam.com/everwebinar/webinars",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "9eeaea31-ca55-487b-84ac-99ccbcaea2ae"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "295c3f62-d44e-42d6-a186-7aedef849abb",
+      "name": "API EverWebinar - Webinaires",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-1952, 496]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Chercher le webinaire dans WebinarJam ET EverWebinar\nconst parsedData = $('Parse Email').first().json;\nconst webinarName = parsedData.webinar_name.toLowerCase();\n\nconst wjResponse = $('API WebinarJam - Webinaires').first().json;\nconst ewResponse = $('API EverWebinar - Webinaires').first().json;\n\nconst wjWebinars = wjResponse.webinars || [];\nconst ewWebinars = ewResponse.webinars || [];\n\nfunction findWebinar(list) {\n  for (const w of list) {\n    const name = (w.name || '').toLowerCase();\n    if (name === webinarName || name.includes(webinarName) || webinarName.includes(name)) {\n      return w;\n    }\n  }\n  return null;\n}\n\n// Chercher d'abord dans WebinarJam, puis EverWebinar\nlet matched = findWebinar(wjWebinars);\nlet apiType = 'webinarjam';\n\nif (!matched) {\n  matched = findWebinar(ewWebinars);\n  apiType = 'everwebinar';\n}\n\nif (!matched) {\n  return [{\n    json: {\n      found: false,\n      error: `Webinaire non trouve dans WebinarJam ni EverWebinar: \"${parsedData.webinar_name}\"`,\n      ...parsedData\n    }\n  }];\n}\n\n// Recuperer le schedule_id (premier schedule)\nlet scheduleId = null;\nif (matched.schedules && matched.schedules.length > 0) {\n  scheduleId = matched.schedules[0].schedule;\n}\n\nreturn [{\n  json: {\n    found: true,\n    api_type: apiType,\n    webinar_id: matched.webinar_id,\n    schedule_id: scheduleId,\n    webinar_name_api: matched.name,\n    ...parsedData\n  }\n}];"
+      },
+      "id": "5102540d-f71e-4959-b7e9-59772a4b4298",
+      "name": "Trouver le Webinaire (WJ + EW)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1744, 496]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "condition-webinar-found",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2e85effc-1ef9-4d0b-8ce3-f451d0f8f49a",
+      "name": "Webinaire trouve ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-1520, 496]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.webinarjam.com/{{ $json.api_type }}/registrants",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "9eeaea31-ca55-487b-84ac-99ccbcaea2ae"
+            },
+            {
+              "name": "webinar_id",
+              "value": "={{ $json.webinar_id }}"
+            },
+            {
+              "name": "schedule_id",
+              "value": "={{ $json.schedule_id }}"
+            },
+            {
+              "name": "search",
+              "value": "={{ $json.attendee_email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "082fc7b7-53c1-48ff-b9e1-973576631f3b",
+      "name": "API Registrants (WJ ou EW)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-1296, 384]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extraire les UTM du registrant et mapper vers HubSpot\nconst prevData = $('Webinaire trouve ?').first().json;\nconst response = $input.first().json;\n\n// L'API retourne registrants.data (tableau paginé), pas registrants directement\nconst registrants = (response.registrants && response.registrants.data) || response.registrants || [];\nconst email = prevData.attendee_email.toLowerCase();\n\nlet registrant = null;\nfor (const r of registrants) {\n  if ((r.email || '').toLowerCase() === email) {\n    registrant = r;\n    break;\n  }\n}\n\nconst utm_source = (registrant && registrant.utm_source) || '';\nconst utm_medium = (registrant && registrant.utm_medium) || '';\nconst utm_campaign = (registrant && registrant.utm_campaign) || '';\nconst utm_content = (registrant && registrant.utm_content) || '';\nconst utm_term = (registrant && registrant.utm_term) || '';\n\nfunction mapSource(source, medium) {\n  const combined = (source + ' ' + medium).toLowerCase();\n  if (/facebook|instagram|tiktok|linkedin|youtube/.test(combined)) return 'PAID_SOCIAL';\n  if (/google|cpc/.test(combined)) return 'PAID_SEARCH';\n  if (/email|newsletter/.test(combined)) return 'EMAIL_MARKETING';\n  if (/organic/.test(combined)) return 'ORGANIC_SEARCH';\n  if (/referral/.test(combined)) return 'REFERRALS';\n  if (/direct/.test(combined)) return 'DIRECT_TRAFFIC';\n  return 'OTHER_CAMPAIGNS';\n}\n\nconst hsLatestSource = mapSource(utm_source, utm_medium);\n\nconst properties = {\n  email: prevData.attendee_email,\n  firstname: prevData.firstname,\n  lastname: prevData.lastname,\n  recent_conversion_event_name: prevData.webinar_name\n};\n\nif (prevData.attendee_phone) {\n  properties.phone = prevData.attendee_phone;\n}\n\nif (utm_source || utm_medium || utm_campaign) {\n  properties.hs_latest_source = hsLatestSource;\n  properties.hs_latest_source_data_1 = utm_campaign;\n  properties.hs_latest_source_data_2 = utm_source && utm_medium\n    ? `${utm_source} / ${utm_medium}`\n    : utm_source || utm_medium || '';\n}\n\nreturn [{\n  json: {\n    properties,\n    email: prevData.attendee_email,\n    api_type: prevData.api_type,\n    utm_source, utm_medium, utm_campaign, utm_content, utm_term,\n    hs_latest_source: hsLatestSource\n  }\n}];"
+      },
+      "id": "f7fa3e78-5e1e-4f25-9580-8f78b4baee2c",
+      "name": "Mapper UTMs → HubSpot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1072, 384]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"inputs\": [\n    {\n      \"idProperty\": \"email\",\n      \"id\": \"{{ $json.email }}\",\n      \"properties\": {{ JSON.stringify($json.properties) }}\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "a777846a-0b08-4ba6-a31d-bc1e077c0be7",
+      "name": "HubSpot - Upsert Contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-864, 384]
+    },
+    {
+      "parameters": {},
+      "id": "fdf89ae1-fbd5-433f-ada2-59a8d5fe3dd3",
+      "name": "Fin (webinaire non trouve)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [-1296, 640]
+    },
+    {
+      "parameters": {},
+      "id": "344b9c36-ab2f-4135-aaea-37c9b1b876d3",
+      "name": "Fin (succes)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [-640, 384]
+    }
+  ],
+  "connections": {
+    "Gmail Trigger - Groupe Inscriptions": {
+      "main": [
+        [
+          {
+            "node": "Parse Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Email": {
+      "main": [
+        [
+          {
+            "node": "API WebinarJam - Webinaires",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API WebinarJam - Webinaires": {
+      "main": [
+        [
+          {
+            "node": "API EverWebinar - Webinaires",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API EverWebinar - Webinaires": {
+      "main": [
+        [
+          {
+            "node": "Trouver le Webinaire (WJ + EW)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trouver le Webinaire (WJ + EW)": {
+      "main": [
+        [
+          {
+            "node": "Webinaire trouve ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webinaire trouve ?": {
+      "main": [
+        [
+          {
+            "node": "API Registrants (WJ ou EW)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fin (webinaire non trouve)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Registrants (WJ ou EW)": {
+      "main": [
+        [
+          {
+            "node": "Mapper UTMs → HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapper UTMs → HubSpot": {
+      "main": [
+        [
+          {
+            "node": "HubSpot - Upsert Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot - Upsert Contact": {
+      "main": [
+        [
+          {
+            "node": "Fin (succes)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed69d391d8b816443ee05fba75086785ae7e4d3d3014e745e35b5ddee84a3278"
+  }
+}
